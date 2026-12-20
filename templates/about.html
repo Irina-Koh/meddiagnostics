@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load site_extras %}
+
+{% block title %}О компании — {{ site.site_name|default:"МедДиагностика" }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb page-breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Главная</a></li>
+        <li class="breadcrumb-item active" aria-current="page">О компании</li>
+      </ol>
+    </nav>
+    <span class="section-kicker">Наша история</span>
+    <h1 class="page-title">Медицина, в которой важна каждая деталь</h1>
+    <p class="page-lead">Мы объединяем опыт врачей, современные технологии и заботу о пациенте, чтобы диагноз был точным, а путь к здоровью — понятным.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-5 align-items-start">
+      <div class="col-lg-7">
+        <span class="section-kicker">История</span>
+        <h2 class="section-title">От небольшой лаборатории к диагностическому центру</h2>
+        <p class="section-lead">{{ site.history_text }}</p>
+        <p class="text-muted">Сегодня в центре работают врачи клинической диагностики, терапевты и кардиологи. Мы регулярно обновляем оборудование и внедряем международные стандарты качества, чтобы результаты исследований были воспроизводимыми и понятными.</p>
+        <div class="mission-card mt-4">
+          <span class="mission-icon"><svg class="icon"><use href="#icon-heart"></use></svg></span>
+          <div>
+            <h5 class="mb-1">Наша миссия</h5>
+            <p class="mb-0">{{ site.mission_text }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="timeline-card">
+          <h5 class="mb-4">Ключевые этапы</h5>
+          <div class="timeline">
+            {% for milestone in milestones %}
+              <div class="timeline-item">
+                <span class="timeline-dot"></span>
+                <span class="timeline-year">{{ milestone.year }}</span>
+                <h6 class="mb-1">{{ milestone.title }}</h6>
+                <p class="small text-muted mb-0">{{ milestone.description }}</p>
+              </div>
+            {% empty %}
+              <p class="text-muted mb-0">История компании скоро появится.</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-values">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-kicker">Принципы работы</span>
+      <h2 class="section-title">Наши ценности</h2>
+      <p class="section-subtitle">То, что определяет наш подход к каждому пациенту и каждому исследованию.</p>
+    </div>
+    <div class="row g-4">
+      {% for value in values %}
+        <div class="col-sm-6 col-lg-3">
+          <div class="card value-card h-100 text-center">
+            <div class="card-body">
+              <span class="value-icon"><svg class="icon"><use href="#{{ value.icon|default:'icon-check' }}"></use></svg></span>
+              <h5 class="mt-3 mb-2">{{ value.title }}</h5>
+              <p class="text-muted small mb-0">{{ value.description }}</p>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-doctors">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-kicker">Команда</span>
+      <h2 class="section-title">Врачи диагностического центра</h2>
+      <p class="section-subtitle">Высококвалифицированные специалисты, которые помогут разобраться в результатах и составят план наблюдения.</p>
+    </div>
+    <div class="row g-4">
+      {% for doctor in doctors %}
+        <div class="col-sm-6 col-lg-3">
+          <div class="card doctor-card h-100 text-center">
+            <div class="card-body">
+              {% if doctor.photo %}
+                <img src="{{ doctor.photo.url }}" alt="{{ doctor.full_name }}" class="doctor-photo">
+              {% else %}
+                <div class="doctor-avatar">{{ doctor.full_name|initials }}</div>
+              {% endif %}
+              <h5 class="mt-3 mb-1 h6-title">{{ doctor.full_name }}</h5>
+              <p class="doctor-position mb-2">{{ doctor.position }}</p>
+              <p class="small text-muted mb-3">{{ doctor.specialization }}</p>
+              <span class="doctor-experience">Стаж {{ doctor.experience_years }} лет</span>
+              {% if doctor.bio %}<p class="doctor-bio mt-3 mb-0">{{ doctor.bio|truncatechars:130 }}</p>{% endif %}
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12"><div class="empty-state">Информация о команде скоро появится.</div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="cta-band cta-band-compact">
+  <div class="container">
+    <div class="cta-inner d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4">
+      <div>
+        <h2 class="mb-1">Готовы пройти обследование?</h2>
+        <p class="mb-0">Выберите услугу и удобное время — запись занимает меньше минуты.</p>
+      </div>
+      <a href="{% url 'appointments:book' %}" class="btn btn-light btn-lg">Записаться на приём</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

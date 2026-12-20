@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Запись на приём{% endblock %}
+
+{% block content %}
+<section class="section section-light cabinet-section">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb page-breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'accounts:profile' %}">Личный кабинет</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Запись на приём</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="form-card">
+          <span class="section-kicker">Онлайн-запись</span>
+          <h1 class="h3 mb-2">Выберите услугу и удобное время</h1>
+          <p class="text-muted mb-4">Приём работает с 08:00 до 20:00. Свободные интервалы обновляются автоматически.</p>
+
+          <form method="post" id="booking-form"
+                data-times-url="{% url 'appointments:available_times' 0 '0000-00-00' %}">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <div class="row g-3">
+              <div class="col-md-7">
+                <label for="{{ form.service.id_for_label }}" class="form-label">{{ form.service.label }}</label>
+                {{ form.service }}
+                {{ form.service.errors }}
+              </div>
+              <div class="col-md-5">
+                <label for="{{ form.doctor.id_for_label }}" class="form-label">{{ form.doctor.label }}</label>
+                {{ form.doctor }}
+                {{ form.doctor.errors }}
+              </div>
+              <div class="col-md-6">
+                <label for="{{ form.date.id_for_label }}" class="form-label">{{ form.date.label }}</label>
+                {{ form.date }}
+                {{ form.date.errors }}
+              </div>
+              <div class="col-md-6">
+                <label for="{{ form.time.id_for_label }}" class="form-label">{{ form.time.label }}</label>
+                {{ form.time }}
+                {{ form.time.errors }}
+                <div class="form-text" id="time-help">Доступные интервалы появятся после выбора даты.</div>
+              </div>
+              <div class="col-12">
+                <label for="{{ form.notes.id_for_label }}" class="form-label">{{ form.notes.label }}</label>
+                {{ form.notes }}
+                {{ form.notes.errors }}
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+              <button type="submit" class="btn btn-primary btn-lg">Подтвердить запись</button>
+              <a href="{% url 'appointments:list' %}" class="btn btn-outline-primary btn-lg">Мои записи</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="sidebar-card">
+          <h5 class="mb-3">Перед записью</h5>
+          <ul class="check-list">
+            <li><svg class="icon"><use href="#icon-check"></use></svg> Уточните подготовку к выбранному исследованию</li>
+            <li><svg class="icon"><use href="#icon-check"></use></svg> Укажите врача, если он вам уже известен</li>
+            <li><svg class="icon"><use href="#icon-check"></use></svg> Запись можно отменить в личном кабинете</li>
+          </ul>
+          <div class="booking-help mt-4">
+            <span><svg class="icon"><use href="#icon-phone"></use></svg></span>
+            <div>
+              <strong>Нужна помощь?</strong>
+              <a href="tel:{{ site.phone_primary|cut:' ' }}">{{ site.phone_primary }}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Личный кабинет{% endblock %}
+
+{% block content %}
+<section class="section section-light cabinet-section">
+  <div class="container">
+    <div class="cabinet-header d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+      <div>
+        <span class="section-kicker">Личный кабинет</span>
+        <h1 class="page-title h2 mb-1">Здравствуйте, {{ user.first_name|default:user.email }}!</h1>
+        <p class="text-muted mb-0">Здесь собраны ваши записи, результаты диагностики и личные данные.</p>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'appointments:book' %}" class="btn btn-primary">Новая запись</a>
+        <a href="{% url 'appointments:results' %}" class="btn btn-outline-primary">Мои результаты</a>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-lg-4">
+        <div class="cabinet-stat">
+          <span class="cabinet-stat-icon"><svg class="icon"><use href="#icon-calendar"></use></svg></span>
+          <div><strong>{{ appointments_count }}</strong><span>всего записей</span></div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-4">
+        <div class="cabinet-stat">
+          <span class="cabinet-stat-icon"><svg class="icon"><use href="#icon-chart"></use></svg></span>
+          <div><strong>{{ results_count }}</strong><span>результатов доступно</span></div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-4">
+        <div class="cabinet-stat">
+          <span class="cabinet-stat-icon"><svg class="icon"><use href="#icon-shield"></use></svg></span>
+          <div><strong>Безопасно</strong><span>данные защищены</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="content-card">
+          <h2 class="h5 mb-3">Мои данные</h2>
+          <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <div class="row g-3">
+              {% for field in form %}
+                <div class="col-md-6">
+                  <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                  {{ field }}
+                  {{ field.errors }}
+                </div>
+              {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary mt-4">Сохранить изменения</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="content-card h-100">
+          <h2 class="h5 mb-3">Быстрые действия</h2>
+          <div class="quick-actions">
+            <a href="{% url 'appointments:book' %}">
+              <span><svg class="icon"><use href="#icon-calendar"></use></svg></span>
+              <div><strong>Записаться на приём</strong><small>Выберите услугу и время</small></div>
+              <svg class="icon action-arrow"><use href="#icon-arrow"></use></svg>
+            </a>
+            <a href="{% url 'appointments:list' %}">
+              <span><svg class="icon"><use href="#icon-clock"></use></svg></span>
+              <div><strong>История записей</strong><small>Все ваши посещения</small></div>
+              <svg class="icon action-arrow"><use href="#icon-arrow"></use></svg>
+            </a>
+            <a href="{% url 'appointments:results' %}">
+              <span><svg class="icon"><use href="#icon-download"></use></svg></span>
+              <div><strong>Результаты диагностики</strong><small>Заключения и файлы</small></div>
+              <svg class="icon action-arrow"><use href="#icon-arrow"></use></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

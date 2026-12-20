@@ -1,0 +1,12 @@
+.git/
+.gitignore
+.idea/
+.vscode/
+.env
+db.sqlite3
+staticfiles/
+media/*
+!media/.gitkeep
+__pycache__/
+*.py[cod]
+*.log

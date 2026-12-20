@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация пациента{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-7">
+        <div class="auth-card auth-card-wide">
+          <span class="auth-icon"><svg class="icon"><use href="#icon-user"></use></svg></span>
+          <h1 class="h3 mb-2">Создать личный кабинет</h1>
+          <p class="text-muted mb-4">Регистрация займёт минуту — после неё можно сразу записаться на обследование.</p>
+
+          <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <div class="row g-3">
+              {% for field in form %}
+                <div class="col-md-6">
+                  <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                  {{ field }}
+                  {{ field.errors }}
+                </div>
+              {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary w-100 btn-lg mt-4">Зарегистрироваться</button>
+          </form>
+
+          <p class="auth-footer mt-4 mb-0">Уже есть аккаунт? <a href="{% url 'accounts:login' %}">Войти</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Результаты диагностики{% endblock %}
+
+{% block content %}
+<section class="section section-light cabinet-section">
+  <div class="container">
+    <div class="cabinet-header d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+      <div>
+        <span class="section-kicker">Личный кабинет</span>
+        <h1 class="page-title h2 mb-1">Результаты диагностики</h1>
+        <p class="text-muted mb-0">Заключения врачей и файлы исследований, доступные вам.</p>
+      </div>
+      <a href="{% url 'appointments:list' %}" class="btn btn-outline-primary">Мои записи</a>
+    </div>
+
+    <div class="row g-4">
+      {% for result in results %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card result-card h-100">
+            <div class="card-body">
+              <span class="result-icon"><svg class="icon"><use href="#icon-chart"></use></svg></span>
+              <span class="result-date">{{ result.created_at|date:"d.m.Y" }}</span>
+              <h5 class="mt-3 mb-2">{{ result.title }}</h5>
+              {% if result.appointment %}<p class="small text-muted mb-2">{{ result.appointment.service.name }}</p>{% endif %}
+              {% if result.doctor %}<p class="small text-muted mb-2">{{ result.doctor.full_name }}</p>{% endif %}
+              <p class="text-muted small result-description">{{ result.description|truncatechars:180 }}</p>
+              {% if result.file %}
+                <a href="{{ result.file.url }}" class="btn btn-sm btn-outline-primary mt-3" target="_blank" rel="noopener">
+                  <svg class="icon"><use href="#icon-download"></use></svg> Скачать результат
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12">
+          <div class="empty-state text-center py-5">
+            <span class="empty-icon"><svg class="icon"><use href="#icon-chart"></use></svg></span>
+            <h5 class="mt-3">Пока нет опубликованных результатов</h5>
+            <p class="text-muted mb-0">После прохождения обследования заключение появится здесь.</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Услуги и цены — {{ site.site_name|default:"МедДиагностика" }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb page-breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Главная</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Услуги и цены</li>
+      </ol>
+    </nav>
+    <span class="section-kicker">Каталог диагностики</span>
+    <h1 class="page-title">Медицинские услуги и цены</h1>
+    <p class="page-lead">Лабораторные исследования, инструментальная диагностика и профилактические программы с прозрачной стоимостью.</p>
+  </div>
+</section>
+
+<section class="section section-light">
+  <div class="container">
+    <div class="catalog-toolbar">
+      <form method="get" class="catalog-search" role="search">
+        <svg class="icon"><use href="#icon-search"></use></svg>
+        <input type="search" name="q" class="form-control" value="{{ query }}"
+               placeholder="Найти услугу по названию или описанию" aria-label="Поиск услуг">
+        {% if category_slug %}<input type="hidden" name="category" value="{{ category_slug }}">{% endif %}
+        <button type="submit" class="btn btn-primary">Найти</button>
+      </form>
+      <a href="{% url 'appointments:book' %}" class="btn btn-outline-primary">
+        <svg class="icon"><use href="#icon-calendar"></use></svg> Записаться
+      </a>
+    </div>
+
+    <div class="category-tabs d-flex flex-wrap gap-2 mb-4">
+      <a href="{% url 'services:list' %}?q={{ query }}"
+         class="chip {% if not category_slug %}chip-active{% endif %}">Все услуги</a>
+      {% for category in categories %}
+        <a href="{% url 'services:list' %}?category={{ category.slug }}{% if query %}&q={{ query }}{% endif %}"
+           class="chip {% if category_slug == category.slug %}chip-active{% endif %}">
+          <svg class="icon"><use href="#{{ category.icon|default:'icon-heart' }}"></use></svg>
+          {{ category.name }}
+        </a>
+      {% endfor %}
+    </div>
+
+    <div class="catalog-list">
+      {% for service in services %}
+        <article class="catalog-item">
+          <div class="catalog-item-icon"><svg class="icon"><use href="#{{ service.icon|default:'icon-heart' }}"></use></svg></div>
+          <div class="catalog-item-main">
+            <span class="service-category">{{ service.category.name }}</span>
+            <h5 class="mb-1"><a href="{{ service.get_absolute_url }}">{{ service.name }}</a></h5>
+            <p class="mb-2 text-muted small">{{ service.short_description|default:service.description|truncatechars:150 }}</p>
+            <div class="catalog-meta">
+              <span><svg class="icon"><use href="#icon-clock"></use></svg> {{ service.duration_minutes }} мин</span>
+              {% if service.is_popular %}<span class="badge-soft">Популярная услуга</span>{% endif %}
+            </div>
+          </div>
+          <div class="catalog-item-price">
+            <span>{{ service.formatted_price }}</span>
+            <a href="{{ service.get_absolute_url }}" class="btn btn-sm btn-outline-primary mt-2">Подробнее</a>
+            <a href="{% url 'appointments:book' %}?service={{ service.pk }}" class="btn btn-sm btn-primary mt-2">Записаться</a>
+          </div>
+        </article>
+      {% empty %}
+        <div class="empty-state">
+          Услуги не найдены. Попробуйте изменить запрос или <a href="{% url 'services:list' %}">показать все услуги</a>.
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if popular_services %}
+      <div class="popular-note mt-5">
+        <h5 class="mb-3">Часто выбирают</h5>
+        <div class="row g-3">
+          {% for item in popular_services %}
+            <div class="col-md-4">
+              <a href="{{ item.get_absolute_url }}" class="popular-note-item">
+                <svg class="icon"><use href="#{{ item.icon|default:'icon-check' }}"></use></svg>
+                <span>{{ item.name }}</span>
+                <strong>{{ item.formatted_price }}</strong>
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

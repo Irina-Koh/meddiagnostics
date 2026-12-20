@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-meddiagnostics}
+      POSTGRES_USER: ${DB_USER:-meddiagnostics}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-meddiagnostics}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-meddiagnostics} -d ${DB_NAME:-meddiagnostics}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-dev-only-key-change-me-before-production}
+      DEBUG: ${DEBUG:-0}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:8000}
+      DB_NAME: ${DB_NAME:-meddiagnostics}
+      DB_USER: ${DB_USER:-meddiagnostics}
+      DB_PASSWORD: ${DB_PASSWORD:-meddiagnostics}
+      DB_HOST: db
+      DB_PORT: 5432
+    command: >-
+      sh -c "python manage.py migrate --noinput &&
+      gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./media:/app/media
+
+volumes:
+  postgres_data:

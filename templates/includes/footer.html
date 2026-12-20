@@ -1,0 +1,57 @@
+{% load static %}
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-4 py-5">
+      <div class="col-lg-4 col-md-6">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="brand-mark brand-mark-light"><svg class="icon"><use href="#icon-cross"></use></svg></span>
+          <span class="brand-text">
+            <strong>{{ site.site_name|default:"МедДиагностика" }}</strong>
+            <small>диагностический центр</small>
+          </span>
+        </div>
+        <p class="footer-text">{{ site.tagline|default:"Здоровье начинается с точности" }}. Современная диагностика, понятные цены и внимательное отношение к каждому пациенту.</p>
+        <div class="d-flex gap-2 mt-4">
+          <a class="footer-social" href="tel:{{ site.phone_primary|cut:' ' }}" aria-label="Телефон"><svg class="icon"><use href="#icon-phone"></use></svg></a>
+          <a class="footer-social" href="mailto:{{ site.email }}" aria-label="Email"><svg class="icon"><use href="#icon-mail"></use></svg></a>
+          <a class="footer-social" href="{% url 'core:contacts' %}" aria-label="Адрес"><svg class="icon"><use href="#icon-pin"></use></svg></a>
+        </div>
+      </div>
+
+      <div class="col-lg-2 col-md-6">
+        <h6 class="footer-heading">Навигация</h6>
+        <ul class="footer-links">
+          <li><a href="{% url 'core:home' %}">Главная</a></li>
+          <li><a href="{% url 'core:about' %}">О компании</a></li>
+          <li><a href="{% url 'services:list' %}">Услуги и цены</a></li>
+          <li><a href="{% url 'core:contacts' %}">Контакты</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <h6 class="footer-heading">Пациентам</h6>
+        <ul class="footer-links">
+          <li><a href="{% url 'appointments:book' %}">Записаться на приём</a></li>
+          <li><a href="{% url 'accounts:register' %}">Создать аккаунт</a></li>
+          <li><a href="{% url 'accounts:profile' %}">Личный кабинет</a></li>
+          <li><a href="{% url 'appointments:results' %}">Результаты диагностики</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <h6 class="footer-heading">Контакты</h6>
+        <ul class="footer-contact-list">
+          <li><svg class="icon"><use href="#icon-pin"></use></svg><span>{{ site.address }}</span></li>
+          <li><svg class="icon"><use href="#icon-phone"></use></svg><a href="tel:{{ site.phone_primary|cut:' ' }}">{{ site.phone_primary }}</a></li>
+          <li><svg class="icon"><use href="#icon-mail"></use></svg><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+          <li><svg class="icon"><use href="#icon-clock"></use></svg><span>{{ site.working_hours }}</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom d-flex flex-column flex-sm-row justify-content-between gap-2 py-3">
+      <span>© {% now "Y" %} {{ site.site_name|default:"МедДиагностика" }}. Все права защищены.</span>
+      <span>Информация на сайте не является публичной офертой.</span>
+    </div>
+  </div>
+</footer>

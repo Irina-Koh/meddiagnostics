@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ service.name }} — услуги и цены{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-service">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb page-breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'services:list' %}">Услуги и цены</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ service.name }}</li>
+      </ol>
+    </nav>
+    <span class="section-kicker">{{ service.category.name }}</span>
+    <h1 class="page-title">{{ service.name }}</h1>
+    <p class="page-lead">{{ service.short_description }}</p>
+    <div class="service-badges mt-3">
+      <span class="badge-pill"><svg class="icon"><use href="#icon-clock"></use></svg> {{ service.duration_minutes }} минут</span>
+      {% if service.is_popular %}<span class="badge-pill badge-pill-accent">Популярная услуга</span>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-light">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="content-card">
+          <h2 class="h4 mb-3">Об услуге</h2>
+          <p class="text-muted">{{ service.description|linebreaksbr }}</p>
+          {% if service.preparation %}
+            <div class="preparation-box mt-4">
+              <span class="preparation-icon"><svg class="icon"><use href="#icon-check"></use></svg></span>
+              <div>
+                <h6 class="mb-1">Как подготовиться</h6>
+                <p class="mb-0">{{ service.preparation|linebreaksbr }}</p>
+              </div>
+            </div>
+          {% endif %}
+          <div class="service-price-box mt-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+              <span class="text-muted small">Стоимость исследования</span>
+              <div class="h2 mb-0 text-primary">{{ service.formatted_price }}</div>
+            </div>
+            <a href="{% url 'appointments:book' %}?service={{ service.pk }}" class="btn btn-primary btn-lg">
+              Записаться на приём <svg class="icon"><use href="#icon-arrow"></use></svg>
+            </a>
+          </div>
+        </div>
+
+        {% if related_services %}
+          <div class="mt-4">
+            <h5 class="mb-3">Другие услуги в этой категории</h5>
+            <div class="row g-3">
+              {% for item in related_services %}
+                <div class="col-md-6">
+                  <a href="{{ item.get_absolute_url }}" class="related-service">
+                    <svg class="icon"><use href="#{{ item.icon|default:'icon-heart' }}"></use></svg>
+                    <span class="flex-grow-1">{{ item.name }}</span>
+                    <strong>{{ item.formatted_price }}</strong>
+                  </a>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <aside class="col-lg-4">
+        <div class="sidebar-card sticky-sidebar">
+          <h5 class="mb-3">Запись на обследование</h5>
+          <p class="text-muted small">Выберите удобное время — мы подтвердим запись и напомним о подготовке.</p>
+          <ul class="check-list">
+            <li><svg class="icon"><use href="#icon-check"></use></svg> Онлайн-запись за 1 минуту</li>
+            <li><svg class="icon"><use href="#icon-check"></use></svg> Результат в личном кабинете</li>
+            <li><svg class="icon"><use href="#icon-check"></use></svg> Консультация врача</li>
+          </ul>
+          <a href="{% url 'appointments:book' %}?service={{ service.pk }}" class="btn btn-primary w-100">Выбрать время</a>
+          <a href="tel:{{ site.phone_primary|cut:' ' }}" class="btn btn-outline-primary w-100 mt-2">
+            <svg class="icon"><use href="#icon-phone"></use></svg> {{ site.phone_primary }}
+          </a>
+          <div class="sidebar-hours mt-3">
+            <svg class="icon"><use href="#icon-clock"></use></svg>
+            <span>{{ site.working_hours }}</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
