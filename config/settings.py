@@ -3,6 +3,8 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 from dotenv import load_dotenv
@@ -18,11 +20,15 @@ if env_file.exists():
         key, value = line.split("=", 1)
         os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
 
-SECRET_KEY = os.getenv(
-    "SECRET_KEY",
-    "dev-only-key-change-me-before-production",
-)
-DEBUG = os.getenv("DEBUG", "1").lower() in {"1", "true", "yes", "on"}
+DEBUG = os.getenv("DEBUG", "0").lower() in {"1", "true", "yes", "on"}
+SECRET_KEY = os.getenv("SECRET_KEY", "")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured(
+            "Задайте SECRET_KEY в переменных окружения (например, в .env) "
+            "при DEBUG=0."
+        )
+    SECRET_KEY = "django-insecure-local-development-only-key"
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1,web").split(",")
@@ -155,3 +161,15 @@ CSRF_TRUSTED_ORIGINS = [
     ).split(",")
     if origin.strip()
 ]
+
+# Включайте эти параметры на HTTPS-развёртывании (см. .env.example).
+SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", "0").lower() in {
+    "1", "true", "yes", "on"
+}
+SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "0").lower() in {
+    "1", "true", "yes", "on"
+}
+CSRF_COOKIE_SECURE = os.getenv("CSRF_COOKIE_SECURE", "0").lower() in {
+    "1", "true", "yes", "on"
+}
+SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "0"))

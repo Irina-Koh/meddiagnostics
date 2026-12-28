@@ -1,6 +1,7 @@
 """Admin configuration for appointments and results."""
 
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
 from .models import Appointment, DiagnosticResult
@@ -29,24 +30,42 @@ class AppointmentAdmin(admin.ModelAdmin):
     autocomplete_fields = ("user", "service", "doctor")
     list_per_page = 25
 
+    def _apply_status(self, request, queryset, status, skip_cancelled=False):
+        """Change status with full validation, reporting invalid rows."""
+        if skip_cancelled:
+            queryset = queryset.exclude(status=Appointment.Status.CANCELLED)
+        updated = 0
+        for appointment in queryset:
+            appointment.status = status
+            try:
+                appointment.full_clean()
+            except ValidationError as exc:
+                self.message_user(
+                    request,
+                    f"Запись #{appointment.pk}: {'; '.join(exc.messages)}",
+                    level=messages.ERROR,
+                )
+                continue
+            appointment.save()
+            updated += 1
+        if updated:
+            self.message_user(request, f"Обновлено записей: {updated}.")
+
     @admin.action(description=_("Подтвердить выбранные записи"))
     def mark_confirmed(self, request, queryset):
-        queryset.exclude(status=Appointment.Status.CANCELLED).update(
-            status=Appointment.Status.CONFIRMED
+        self._apply_status(
+            request, queryset, Appointment.Status.CONFIRMED, skip_cancelled=True
         )
-        self.message_user(request, "Выбранные записи подтверждены.")
 
     @admin.action(description=_("Отметить как выполненные"))
     def mark_completed(self, request, queryset):
-        queryset.exclude(status=Appointment.Status.CANCELLED).update(
-            status=Appointment.Status.COMPLETED
+        self._apply_status(
+            request, queryset, Appointment.Status.COMPLETED, skip_cancelled=True
         )
-        self.message_user(request, "Выбранные записи отмечены как выполненные.")
 
     @admin.action(description=_("Отменить выбранные записи"))
     def mark_cancelled(self, request, queryset):
-        queryset.update(status=Appointment.Status.CANCELLED)
-        self.message_user(request, "Выбранные записи отменены.")
+        self._apply_status(request, queryset, Appointment.Status.CANCELLED)
 
     actions = ("mark_confirmed", "mark_completed", "mark_cancelled")
 

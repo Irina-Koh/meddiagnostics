@@ -5,7 +5,9 @@ from datetime import timedelta
 from pathlib import Path
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -13,7 +15,12 @@ from django.utils import timezone
 from apps.about.models import Doctor
 from apps.services.models import Service, ServiceCategory
 
-from .models import Appointment, DiagnosticResult
+from .models import (
+    RESULT_MAX_FILE_SIZE,
+    Appointment,
+    DiagnosticResult,
+    validate_result_file_size,
+)
 
 
 class AppointmentFlowTests(TestCase):
@@ -145,3 +152,101 @@ class AppointmentFlowTests(TestCase):
                 response = self.client.get("/media/doctors/photo.svg")
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(b"".join(response.streaming_content), b"<svg></svg>")
+
+
+class ResultFileValidationTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            email="patient@example.com", password="StrongPass123!"
+        )
+
+    def test_disallowed_file_extension_is_rejected(self):
+        result = DiagnosticResult(
+            user=self.user,
+            title="Отчёт",
+            file=SimpleUploadedFile("payload.exe", b"MZ"),
+        )
+        with self.assertRaises(ValidationError) as context:
+            result.full_clean()
+        self.assertIn("file", context.exception.message_dict)
+
+    def test_oversized_file_is_rejected(self):
+        with self.assertRaises(ValidationError):
+            validate_result_file_size(
+                SimpleUploadedFile("big.pdf", b"x" * (RESULT_MAX_FILE_SIZE + 1))
+            )
+
+
+class AdminBulkActionTests(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.admin = user_model.objects.create_superuser(
+            email="admin@example.com", password="StrongPass123!"
+        )
+        self.user = user_model.objects.create_user(
+            email="patient@example.com", password="StrongPass123!"
+        )
+        category = ServiceCategory.objects.create(name="УЗИ", slug="ultrasound")
+        self.service = Service.objects.create(
+            category=category, name="УЗИ брюшной полости", slug="us-abdomen"
+        )
+        self.doctor = Doctor.objects.create(
+            full_name="Иванова Мария Петровна",
+            position="Врач УЗД",
+            specialization="УЗИ",
+        )
+        self.date = timezone.localdate() + timedelta(days=3)
+        self.client.force_login(self.admin)
+
+    def _run_action(self, action, appointment_pks):
+        return self.client.post(
+            "/admin/appointments/appointment/",
+            {
+                "action": action,
+                "_selected_action": [str(pk) for pk in appointment_pks],
+            },
+            follow=True,
+        )
+
+    def test_bulk_confirm_rejects_invalid_appointments(self):
+        valid = Appointment.objects.create(
+            user=self.user,
+            service=self.service,
+            doctor=self.doctor,
+            date=self.date,
+            time="11:00",
+        )
+        # Bypass model validation to emulate an invalid legacy record.
+        invalid = Appointment.objects.create(
+            user=self.user,
+            service=self.service,
+            doctor=self.doctor,
+            date=self.date,
+            time="06:00",
+        )
+
+        response = self._run_action("mark_confirmed", [valid.pk, invalid.pk])
+        self.assertEqual(response.status_code, 200)
+        valid.refresh_from_db()
+        invalid.refresh_from_db()
+        self.assertEqual(valid.status, Appointment.Status.CONFIRMED)
+        self.assertEqual(invalid.status, Appointment.Status.NEW)
+        self.assertTrue(
+            any(
+                f"Запись #{invalid.pk}" in str(message)
+                for message in response.context["messages"]
+            )
+        )
+
+    def test_bulk_completed_allows_past_appointments(self):
+        past = Appointment.objects.create(
+            user=self.user,
+            service=self.service,
+            doctor=self.doctor,
+            date=timezone.localdate() - timedelta(days=2),
+            time="11:00",
+        )
+        response = self._run_action("mark_completed", [past.pk])
+        self.assertEqual(response.status_code, 200)
+        past.refresh_from_db()
+        self.assertEqual(past.status, Appointment.Status.COMPLETED)

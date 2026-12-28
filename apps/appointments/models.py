@@ -4,12 +4,30 @@ from datetime import time as time_object
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.about.models import Doctor
 from apps.services.models import Service
+
+RESULT_MAX_FILE_SIZE = 10 * 1024 * 1024
+RESULT_ALLOWED_EXTENSIONS = (
+    "pdf",
+    "png",
+    "jpg",
+    "jpeg",
+    "txt",
+    "doc",
+    "docx",
+)
+
+
+def validate_result_file_size(file):
+    """Limit uploaded diagnostic result files to 10 MB."""
+    if file.size > RESULT_MAX_FILE_SIZE:
+        raise ValidationError("Размер файла не должен превышать 10 МБ.")
 
 
 class Appointment(models.Model):
@@ -81,12 +99,17 @@ class Appointment(models.Model):
         """Validate opening hours and double bookings."""
         errors = {}
         today = timezone.localdate()
+        is_active = self.status not in {
+            self.Status.COMPLETED,
+            self.Status.CANCELLED,
+        }
 
-        if self.date and self.date < today:
-            errors["date"] = "Нельзя записаться на прошедшую дату."
-        if self.date == today and self.time:
-            if self.time <= timezone.localtime().time():
-                errors["time"] = "Выберите время позже текущего."
+        if is_active:
+            if self.date and self.date < today:
+                errors["date"] = "Нельзя записаться на прошедшую дату."
+            if self.date == today and self.time:
+                if self.time <= timezone.localtime().time():
+                    errors["time"] = "Выберите время позже текущего."
         if self.time and not (
             time_object(8, 0) <= self.time < time_object(20, 0)
         ):
@@ -134,7 +157,13 @@ class DiagnosticResult(models.Model):
     title = models.CharField(_("Название исследования"), max_length=200)
     description = models.TextField(_("Заключение"), blank=True)
     file = models.FileField(
-        _("Файл результата"), upload_to="results/%Y/%m/", blank=True
+        _("Файл результата"),
+        upload_to="results/%Y/%m/",
+        blank=True,
+        validators=[
+            FileExtensionValidator(allowed_extensions=RESULT_ALLOWED_EXTENSIONS),
+            validate_result_file_size,
+        ],
     )
     is_published = models.BooleanField(_("Опубликовано"), default=True)
     created_at = models.DateTimeField(_("Дата публикации"), auto_now_add=True)

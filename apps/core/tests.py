@@ -1,5 +1,10 @@
 """Tests for public pages and the feedback form."""
 
+import os
+import subprocess
+import sys
+
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase
@@ -77,3 +82,20 @@ class AdminTests(TestCase):
         for url in urls:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url, follow=True).status_code, 200)
+
+
+class SettingsTests(TestCase):
+    def test_production_requires_secret_key(self):
+        env = os.environ.copy()
+        env["DEBUG"] = "0"
+        env["SECRET_KEY"] = ""
+        result = subprocess.run(
+            [sys.executable, "-c", "import config.settings"],
+            env=env,
+            cwd=settings.BASE_DIR,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("SECRET_KEY", result.stderr)
