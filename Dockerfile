@@ -1,4 +1,5 @@
-FROM python:3.13-slim
+ARG PYTHON_BASE_IMAGE=python:3.13-slim
+FROM ${PYTHON_BASE_IMAGE}
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
@@ -11,7 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . ./
 
 RUN mkdir -p staticfiles media \
-    && python manage.py collectstatic --noinput
+    && SECRET_KEY=build-time-only python manage.py collectstatic --noinput
 
 EXPOSE 8000
 

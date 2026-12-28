@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:16-alpine
+    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_NAME:-meddiagnostics}
@@ -15,7 +15,10 @@ services:
       retries: 10
 
   web:
-    build: .
+    build:
+      context: .
+      args:
+        PYTHON_BASE_IMAGE: ${PYTHON_BASE_IMAGE:-python:3.13-slim}
     restart: unless-stopped
     environment:
       SECRET_KEY: ${SECRET_KEY:?Set a strong SECRET_KEY in .env}
@@ -35,7 +38,7 @@ services:
       sh -c "python manage.py migrate --noinput &&
       gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3"
     ports:
-      - "8000:8000"
+      - "${WEB_PORT:-8000}:8000"
     depends_on:
       db:
         condition: service_healthy
