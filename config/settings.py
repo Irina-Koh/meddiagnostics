@@ -5,8 +5,10 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Read a local .env file without an extra dependency. Environment variables
-# that are already set take precedence over the file values.
+from dotenv import load_dotenv
+
+load_dotenv()
+
 env_file = BASE_DIR / ".env"
 if env_file.exists():
     for line in env_file.read_text(encoding="utf-8").splitlines():
@@ -74,26 +76,16 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# PostgreSQL is the production database. For a quick local run without Docker,
-# set DB_ENGINE=django.db.backends.sqlite3 in the environment or .env file.
-if os.getenv("DB_ENGINE", "django.db.backends.postgresql").endswith("sqlite3"):
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": os.getenv("DB_NAME", BASE_DIR / "db.sqlite3"),
-        }
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.getenv("DB_NAME", "meddiagnostics"),
+        "USER": os.getenv("DB_USER", "meddiagnostics"),
+        "PASSWORD": os.getenv("DB_PASSWORD", "meddiagnostics"),
+        "HOST": os.getenv("DB_HOST", "db"),
+        "PORT": os.getenv("DB_PORT", "5432"),
     }
-else:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.getenv("DB_NAME", "meddiagnostics"),
-            "USER": os.getenv("DB_USER", "meddiagnostics"),
-            "PASSWORD": os.getenv("DB_PASSWORD", "meddiagnostics"),
-            "HOST": os.getenv("DB_HOST", "db"),
-            "PORT": os.getenv("DB_PORT", "5432"),
-        }
-    }
+}
 
 AUTH_PASSWORD_VALIDATORS = [
     {
