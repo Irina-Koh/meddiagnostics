@@ -1,9 +1,12 @@
 """Tests for appointment booking and visibility of results."""
 
+import tempfile
 from datetime import timedelta
+from pathlib import Path
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.core.files.base import ContentFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -103,3 +106,42 @@ class AppointmentFlowTests(TestCase):
         response = self.client.get(reverse("appointments:results"))
         self.assertContains(response, result.title)
         self.assertNotContains(response, "Чужой результат")
+
+    def test_result_file_download_is_private(self):
+        with tempfile.TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                result = DiagnosticResult.objects.create(
+                    user=self.user, title="Мой результат", is_published=True
+                )
+                result.file.save("report.txt", ContentFile(b"report body"))
+                url = reverse("appointments:result_download", args=[result.pk])
+
+                self.client.logout()
+                self.assertEqual(self.client.get(url).status_code, 302)
+
+                self.client.force_login(self.other_user)
+                self.assertEqual(self.client.get(url).status_code, 404)
+
+                self.client.force_login(self.user)
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(
+                    b"".join(response.streaming_content), b"report body"
+                )
+                self.assertIn("attachment", response["Content-Disposition"])
+
+    def test_public_media_rejects_private_results(self):
+        self.assertEqual(
+            self.client.get("/media/results/2026/01/report.txt").status_code,
+            404,
+        )
+
+    def test_public_media_serves_doctor_photos(self):
+        with tempfile.TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                folder = Path(media_root) / "doctors"
+                folder.mkdir()
+                (folder / "photo.svg").write_text("<svg></svg>", encoding="utf-8")
+                response = self.client.get("/media/doctors/photo.svg")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(b"".join(response.streaming_content), b"<svg></svg>")

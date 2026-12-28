@@ -26,7 +26,7 @@
               {% if result.doctor %}<p class="small text-muted mb-2">{{ result.doctor.full_name }}</p>{% endif %}
               <p class="text-muted small result-description">{{ result.description|truncatechars:180 }}</p>
               {% if result.file %}
-                <a href="{{ result.file.url }}" class="btn btn-sm btn-outline-primary mt-3" target="_blank" rel="noopener">
+                <a href="{% url 'appointments:result_download' result.pk %}" class="btn btn-sm btn-outline-primary mt-3">
                   <svg class="icon"><use href="#icon-download"></use></svg> Скачать результат
                 </a>
               {% endif %}

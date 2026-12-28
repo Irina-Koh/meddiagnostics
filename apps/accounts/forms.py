@@ -93,3 +93,12 @@ class ProfileForm(StyledFormMixin, forms.ModelForm):
         widgets = {
             "date_of_birth": forms.DateInput(attrs={"type": "date"}),
         }
+
+    def save(self, commit=True):
+        """Keep the username (used by Django internals) in sync with email."""
+        user = super().save(commit=False)
+        user.username = user.email
+        if commit:
+            user.save()
+            self.save_m2m()
+        return user

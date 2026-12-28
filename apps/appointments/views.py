@@ -5,7 +5,7 @@ from datetime import datetime, time
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count
-from django.http import JsonResponse
+from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -81,6 +81,24 @@ def result_list(request):
         .select_related("doctor", "appointment__service")
     )
     return render(request, "appointments/results.html", {"results": results})
+
+
+@login_required
+def download_result(request, pk):
+    """Serve a published diagnostic result only to its owner."""
+    result = get_object_or_404(
+        DiagnosticResult,
+        pk=pk,
+        user=request.user,
+        is_published=True,
+    )
+    if not result.file:
+        raise Http404("Файл результата не загружен.")
+    return FileResponse(
+        result.file.open("rb"),
+        as_attachment=True,
+        filename=result.file.name.rsplit("/", 1)[-1],
+    )
 
 
 @login_required

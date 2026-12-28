@@ -76,16 +76,33 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("DB_NAME", "meddiagnostics"),
-        "USER": os.getenv("DB_USER", "meddiagnostics"),
-        "PASSWORD": os.getenv("DB_PASSWORD", "meddiagnostics"),
-        "HOST": os.getenv("DB_HOST", "db"),
-        "PORT": os.getenv("DB_PORT", "5432"),
+DB_ENGINE = os.getenv("DB_ENGINE", "django.db.backends.postgresql")
+DB_NAME = os.getenv("DB_NAME", "meddiagnostics")
+
+if DB_ENGINE == "django.db.backends.sqlite3":
+    # Allow either an explicit .sqlite3 path or the default project database.
+    sqlite_name = (
+        DB_NAME
+        if DB_NAME.endswith(".sqlite3") or Path(DB_NAME).is_absolute()
+        else BASE_DIR / "db.sqlite3"
+    )
+    DATABASES = {
+        "default": {
+            "ENGINE": DB_ENGINE,
+            "NAME": sqlite_name,
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": DB_ENGINE,
+            "NAME": DB_NAME,
+            "USER": os.getenv("DB_USER", "meddiagnostics"),
+            "PASSWORD": os.getenv("DB_PASSWORD", "meddiagnostics"),
+            "HOST": os.getenv("DB_HOST", "db"),
+            "PORT": os.getenv("DB_PORT", "5432"),
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {

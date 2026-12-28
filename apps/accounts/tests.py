@@ -35,3 +35,33 @@ class AccountTests(TestCase):
         )
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, reverse("accounts:profile"))
+
+    def test_profile_email_change_keeps_username_in_sync(self):
+        user = get_user_model().objects.create_user(
+            email="old@example.com", password="StrongPass123!"
+        )
+        self.client.force_login(user)
+        response = self.client.post(
+            reverse("accounts:profile"),
+            {
+                "first_name": user.first_name,
+                "last_name": user.last_name,
+                "patronymic": user.patronymic,
+                "email": "new-email@example.com",
+                "phone": user.phone,
+                "date_of_birth": "",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        user.refresh_from_db()
+        self.assertEqual(user.email, "new-email@example.com")
+        self.assertEqual(user.username, "new-email@example.com")
+        self.client.logout()
+        login = self.client.post(
+            reverse("accounts:login"),
+            {
+                "username": "new-email@example.com",
+                "password": "StrongPass123!",
+            },
+        )
+        self.assertEqual(login.status_code, 302)

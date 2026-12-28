@@ -1,9 +1,9 @@
 """Root URL configuration for the MedDiagnostics project."""
 
-from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+
+from .views import serve_public_media
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -11,7 +11,5 @@ urlpatterns = [
     path("appointments/", include("apps.appointments.urls")),
     path("services/", include("apps.services.urls")),
     path("", include("apps.core.urls")),
+    path("media/<path:path>", serve_public_media, name="serve_public_media"),
 ]
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
