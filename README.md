@@ -155,6 +155,44 @@ git branch -M main
 git push -u origin main
 ```
 
+## CI/CD и развёртывание на Yandex Cloud
+
+В `.github/workflows/` настроены два workflow:
+
+- **`ci.yml`** — при каждом push в `main` и во всех pull request: `manage.py check`,
+  `makemigrations --check`, 25 автотестов, `pycodestyle` и `docker compose config`.
+- **`deploy.yml`** — при push в `main` (или запуске `workflow_dispatch`): по SSH обновляет
+  репозиторий на ВМ, пересобирает и поднимает контейнеры, применяет миграции,
+  запускает идемпотентный `seed_demo` и проверяет доступность сайта.
+
+Секреты репозитория для деплоя (`Settings → Secrets and variables → Actions`):
+
+| Секрет | Значение |
+|---|---|
+| `VM_HOST` | `81.26.189.232` |
+| `VM_USER` | `irina` |
+| `VM_PORT` | `22` |
+| `VM_SSH_KEY` | приватный SSH-ключ пользователя `irina` на ВМ (без пароля) |
+
+Первоначальная настройка ВМ (Ubuntu, Docker + Docker Compose):
+
+```bash
+git clone https://github.com/Irina-Koh/meddiagnostics.git /home/irina/meddiagnostics
+cd /home/irina/meddiagnostics
+cp .env.example .env
+# задайте SECRET_KEY, DB_PASSWORD, WEB_PORT=8001,
+# ALLOWED_HOSTS=81.26.189.232,localhost,127.0.0.1,
+# CSRF_TRUSTED_ORIGINS=http://81.26.189.232:8001
+chmod 600 .env
+docker compose --env-file .env up -d --build
+docker compose --env-file .env exec -T web python manage.py migrate --noinput
+docker compose --env-file .env exec -T web python manage.py seed_demo
+docker compose --env-file .env exec -T web python manage.py createsuperuser
+```
+
+Сайт: `http://81.26.189.232:8001`, админка: `/admin/`. В консоли Yandex Cloud
+необходимо разрешить входящий TCP-порт **8001** в Security Group ВМ.
+
 ## Примечания
 
 - Встроенная карта использует OpenStreetMap; адрес встраивания меняется в «Настройках сайта».
