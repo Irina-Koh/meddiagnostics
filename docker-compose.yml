@@ -1,3 +1,5 @@
+name: meddiagnostics
+
 services:
   db:
     image: ${POSTGRES_IMAGE:-postgres:16-alpine}
@@ -44,6 +46,12 @@ services:
         condition: service_healthy
     volumes:
       - ./media:/app/media
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
 
 volumes:
   postgres_data:
