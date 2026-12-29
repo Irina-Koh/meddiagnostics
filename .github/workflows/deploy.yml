@@ -1,0 +1,51 @@
+name: Deploy to Yandex Cloud
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "presentation/**"
+      - "*.pptx"
+      - "*.docx"
+      - "README.md"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-yandex-cloud
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Pull and restart Docker Compose on VM
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          port: ${{ secrets.VM_PORT || 22 }}
+          command_timeout: 15m
+          script_stop: true
+          script: |
+            set -e
+            cd /home/irina/meddiagnostics
+            git fetch origin --quiet
+            git reset --hard origin/main
+            docker compose --env-file .env config --quiet
+            docker compose --env-file .env up -d --build
+            docker compose --env-file .env exec -T web python manage.py migrate --noinput
+            docker compose --env-file .env exec -T web python manage.py seed_demo
+            for i in $(seq 1 30); do
+              if docker compose --env-file .env exec -T web \
+                  python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=3)" \
+                  >/dev/null 2>&1; then
+                echo "HEALTHCHECK OK"
+                exit 0
+              fi
+              sleep 2
+            done
+            echo "HEALTHCHECK FAILED"
+            docker compose --env-file .env logs --tail=50 web
+            exit 1
