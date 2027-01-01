@@ -168,7 +168,7 @@ def base_slide(section, title, subtitle=None):
     rect(slide, 0.55, 7.13, 12.23, 0.012, BORDER, radius=False)
     textbox(slide, 0.55, 7.16, 9.0, 0.24,
             "МедДиагностика  ·  Защита проекта  ·  Ирина Кох", size=8.5, color=MUTED)
-    textbox(slide, 11.9, 7.16, 0.88, 0.24, f"{len(prs.slides):02d} / 14",
+    textbox(slide, 11.9, 7.16, 0.88, 0.24, f"{len(prs.slides):02d} / 15",
             size=8.5, color=MUTED, bold=True, align=PP_ALIGN.RIGHT)
     return slide
 
@@ -230,14 +230,15 @@ rect(s, 0, 0, 0.14, H, ORANGE, radius=False)
 pill(s, 0.75, 0.72, 2.65, 0.38, "MVP  ·  ГОТОВЫЙ ПРОЕКТ", fill=TEAL_MID, color=WHITE, size=9.5)
 textbox(s, 0.75, 1.45, 6.6, 1.0, "МедДиагностика", size=42, color=WHITE, bold=True)
 textbox(s, 0.75, 2.45, 6.4, 1.05,
-        "Сайт компании медицинской диагностики:\nпубличный сайт, личный кабинет пациента и админка",
-        size=17, color=PALE, spacing=1.25)
+        "Сайт компании медицинской диагностики:\nпубличный сайт, личный кабинет и админка\nс CI/CD и развёртыванием на Yandex Cloud",
+        size=15.5, color=PALE, spacing=1.22)
 rect(s, 0.75, 3.75, 1.3, 0.055, ORANGE, radius=False)
 textbox(s, 0.75, 4.05, 6.0, 0.4, "Ирина Кох", size=18, color=WHITE, bold=True)
 textbox(s, 0.75, 4.50, 6.0, 0.35, "Защита проекта  ·  29 декабря 2026", size=12.5, color=PALE)
-for i, tag in enumerate(["Django 6.0", "PostgreSQL 16", "Docker Compose", "Bootstrap 5"]):
-    pill(s, 0.75 + i * 1.45, 5.30, 1.35, 0.34, tag, fill=DARK2, color=PALE, size=8.5)
-textbox(s, 0.75, 6.65, 6.2, 0.3, "Презентация и защита реализованного решения", size=10, color=PALE)
+for i, tag in enumerate(["Django 6.0", "PostgreSQL 16", "Docker Compose", "CI/CD", "Yandex Cloud"]):
+    pill(s, 0.75 + i * 1.30, 5.30, 1.20, 0.34, tag, fill=DARK2, color=PALE, size=8.2)
+textbox(s, 0.75, 6.65, 6.2, 0.3,
+        "Решение развёрнуто: http://81.26.189.232:8001", size=10, color=PALE)
 
 # screenshot preview on the right
 rect(s, 7.35, 1.25, 5.45, 4.25, WHITE, line=PALE, line_width=1.5)
@@ -312,7 +313,7 @@ concepts = [
     ("Админка Django",
      "Единая точка редактирования текстов/контактов, услуги и цены, врачи, статусы записей, загрузка результатов, заявки.", TEAL_MID),
     ("Инфраструктура",
-     "PostgreSQL по умолчанию, Docker Compose (web + db), локальный Bootstrap без CDN, приватная выдача медфайлов.", ORANGE),
+     "PostgreSQL, Docker Compose (web + db), GitHub Actions (CI/CD), деплой на ВМ Yandex Cloud :8001, приватные медфайлы.", ORANGE),
 ]
 for i, (t, b, col) in enumerate(concepts):
     card(s, 0.55 + i * 3.10, 2.30, 2.93, 2.60, t, b, accent=col,
@@ -321,8 +322,8 @@ textbox(s, 0.55, 5.18, 12.2, 0.30, "Тезисы из ТЗ, закрытые в 
 for i, txt in enumerate([
     "Адаптивная вёрстка и собственный фирменный стиль",
     "Модели данных и админка для всех разделов",
-    "Контейнеризация и инструкция запуска",
-    "Автотесты и проверки качества",
+    "Контейнеризация, CI/CD и деплой на Yandex Cloud",
+    "Автотесты и проверки качества в GitHub Actions",
 ]):
     x = 0.55 + (i % 2) * 6.15
     y = 5.56 + (i // 2) * 0.52
@@ -378,7 +379,7 @@ textbox(s, 0.55, 5.65, 12.2, 0.28, "Обоснование выбора стек
 stack = [
     ("Django 6 + ORM", "админка, миграции, CSRF и права доступа «из коробки»"),
     ("PostgreSQL 16", "транзакции и ограничения целостности для слотов записи"),
-    ("Docker Compose", "одинаковое окружение на всех машинах, запуск одной командой"),
+    ("Docker Compose", "одинаковое окружение, запуск одной командой и деплой на ВМ"),
     ("Gunicorn + WhiteNoise", "продакшн-сервер и раздача статики без отдельного Nginx"),
 ]
 for i, (t, b) in enumerate(stack):
@@ -501,7 +502,8 @@ textbox(s, 0.55, 6.42, 12.2, 0.35,
 # ---------------------------------------------------------------------------
 # 9. Testing
 # ---------------------------------------------------------------------------
-s = base_slide("05 · Результаты тестирования", "25 автоматических тестов и проверки качества — 100% passed")
+s = base_slide("05 · Результаты тестирования", "25 автоматических тестов и проверки качества — 100% passed",
+               "Все проверки выполняются автоматически в GitHub Actions при каждом push и pull request")
 rect(s, 0.55, 1.45, 6.15, 4.90, WHITE, line=BORDER)
 textbox(s, 0.78, 1.60, 5.7, 0.30, "Распределение тестов по модулям", size=12.5, color=INK, bold=True)
 test_bars = [
@@ -529,9 +531,10 @@ checks = [
     ("pycodestyle (прикладной код, ≤100)", "0 замечаний"),
     ("docker compose config --quiet", "конфигурация валидна"),
     ("Smoke-проверка страниц", "13 экранов → HTTP 200"),
+    ("GitHub Actions: CI + Deploy", "успешно, автодеплой на ВМ :8001"),
 ]
 for i, (cmd, res) in enumerate(checks):
-    y = 2.06 + i * 0.58
+    y = 2.06 + i * 0.50
     oval(s, 7.18, y + 0.06, 0.22, 0.22, GREEN)
     textbox(s, 7.18, y + 0.05, 0.22, 0.22, "✓", size=9.5, color=WHITE, bold=True,
             align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
@@ -546,7 +549,56 @@ textbox(s, 0.55, 6.55, 12.2, 0.32,
         size=9.8, color=MUTED)
 
 # ---------------------------------------------------------------------------
-# 10. Business value (quantified)
+# 10. CI/CD and deployment on Yandex Cloud
+# ---------------------------------------------------------------------------
+s = base_slide("05 · CI/CD и развёртывание", "От коммита до работающего сайта на ВМ Yandex Cloud",
+               "Полностью автоматизированная поставка: GitHub → GitHub Actions → сервер на порту 8001")
+stages = [
+    ("GitHub", "main: PR #1 и #2\nсмержены", TEAL),
+    ("ci.yml", "check, миграции,\n25 тестов, PEP8, compose", TEAL_MID),
+    ("deploy.yml", "SSH по ключу\nпосле успешного CI", ORANGE),
+    ("ВМ Yandex Cloud", "81.26.189.232\nDocker Compose :8001", GREEN),
+]
+for i, (t, b, col) in enumerate(stages):
+    x = 0.55 + i * 3.10
+    rect(s, x, 1.48, 2.72, 1.18, WHITE, line=col, line_width=1.25)
+    rect(s, x, 1.48, 2.72, 0.36, col, radius=False)
+    textbox(s, x + 0.12, 1.51, 2.48, 0.30, t, size=10.6, color=WHITE, bold=True,
+            anchor=MSO_ANCHOR.MIDDLE)
+    textbox(s, x + 0.12, 1.92, 2.48, 0.68, b, size=9.2, color=INK, spacing=1.15)
+    if i < 3:
+        arrow(s, x + 2.76, 1.92, 0.30, 0.28, TEAL_MID)
+
+rect(s, 0.55, 2.90, 6.00, 3.12, WHITE, line=BORDER)
+rect(s, 0.55, 2.90, 6.00, 0.42, TEAL, radius=False)
+textbox(s, 0.75, 2.94, 5.60, 0.34, "Непрерывная интеграция (ci.yml)",
+        size=11.5, color=WHITE, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+bullets(s, 0.78, 3.48, 5.55, 2.40, [
+    ("Триггеры: ", "push и pull request; проверки перед слиянием в main."),
+    ("Состав: ", "manage.py check, makemigrations --check, 25 тестов, pycodestyle ≤100, docker compose config."),
+    ("Результат: ", "CI для PR и main завершается success — регрессии не попадают в продакшн."),
+    ("История: ", "PR #1 (материалы защиты) и PR #2 (CI/CD) смержены в main."),
+], size=9.8, gap=8)
+
+rect(s, 6.78, 2.90, 6.00, 3.12, WHITE, line=BORDER)
+rect(s, 6.78, 2.90, 6.00, 0.42, ORANGE, radius=False)
+textbox(s, 6.98, 2.94, 5.60, 0.34, "Непрерывное развёртывание (deploy.yml)",
+        size=11.5, color=WHITE, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+bullets(s, 7.00, 3.48, 5.55, 2.40, [
+    ("Триггер: ", "push в main (кроме презентации и README) + ручной запуск."),
+    ("Секреты: ", "VM_HOST, VM_USER, VM_PORT, VM_SSH_KEY заданы в настройках репозитория."),
+    ("На ВМ: ", "git reset --hard origin/main → docker compose up -d --build → migrate → seed_demo → healthcheck."),
+    ("Изоляция: ", "TCP 8001 открыт в UFW/Security Group; проекты на 80 и 8080 не затронуты."),
+], size=9.8, gap=8, marker_color=ORANGE)
+
+rect(s, 0.55, 6.18, 12.23, 0.68, MINT, line=TEAL_LIGHT)
+textbox(s, 0.78, 6.24, 11.80, 0.56,
+        "Продакшн: DEBUG=0, .env (chmod 600) со случайными SECRET_KEY и DB_PASSWORD, healthcheck БД и веба. "
+        "Сайт http://81.26.189.232:8001 и /admin/ проверены — HTTP 200, вход пациента и администратора работает.",
+        size=9.6, color=TEAL, anchor=MSO_ANCHOR.MIDDLE)
+
+# ---------------------------------------------------------------------------
+# 11. Business value (quantified)
 # ---------------------------------------------------------------------------
 s = base_slide("06 · Бизнес-ценность", "Количественный эффект: оценочная модель для пилота",
                "Допущения расчёта: 20 записей/день · 22 раб. дня/мес · средний чек 2 500 ₽ · ставка администратора 500 ₽/ч")
@@ -558,10 +610,11 @@ rows = [
     ("Оптимизация операций", "Цены и тексты меняются в админке", "15–30 мин + код → 1–2 мин (−90%), без разработчика"),
     ("Надёжность процессов", "UniqueConstraint + валидация слотов", "0 двойных записей вместо 2–3 конфликтов/нед"),
     ("Защита данных", "Приватные результаты, белый список файлов", "Снижение риска утечки медицинской информации"),
+    ("Автоматизация поставки", "GitHub Actions: CI + SSH-деплой на ВМ", "релиз по пушу в main ≈ 2 мин, без ручной выкладки"),
 ]
 x0, y0 = 0.55, 1.46
 col_w = [2.45, 4.35, 5.43]
-rh = 0.66
+rh = 0.58
 for r_idx, row in enumerate(rows):
     y = y0 + r_idx * rh
     bg = TEAL if r_idx == 0 else (WHITE if r_idx % 2 else MINT)
@@ -619,7 +672,7 @@ for i, k in enumerate(kpis):
 rect(s, 6.88, 5.30, 5.67, 0.90, MINT, line=TEAL_LIGHT)
 textbox(s, 7.02, 5.38, 5.40, 0.74,
         "STAR: S — ручная запись по телефону  →  T — автоматизировать цикл  →  "
-        "A — MVP на Django + PostgreSQL + Docker  →  R — готовый сервис и измеримая модель эффекта.",
+        "A — MVP на Django + PostgreSQL + Docker + CI/CD  →  R — сервис на ВМ Yandex Cloud и модель эффекта.",
         size=9.4, color=TEAL, anchor=MSO_ANCHOR.MIDDLE)
 textbox(s, 0.55, 6.58, 12.2, 0.30,
         "Бизнес-ценность для заказчика: прозрачные процессы, меньше рутины, управляемый контент и защита персональных данных.",
@@ -647,22 +700,23 @@ for i, (tm, title, desc) in enumerate(demo_steps):
             anchor=MSO_ANCHOR.MIDDLE)
 
 rect(s, 9.10, 1.48, 3.68, 4.36, TEAL, radius=True)
-textbox(s, 9.35, 1.68, 3.20, 0.34, "Запуск проекта", size=13, color=WHITE, bold=True)
-textbox(s, 9.35, 2.12, 3.20, 2.00,
-        "Docker Compose:\n"
-        "copy .env.example .env\n"
-        "docker compose up --build -d\n"
-        "docker compose exec web python manage.py migrate\n"
-        "docker compose exec web python manage.py seed_demo\n"
-        "docker compose exec web python manage.py createsuperuser",
-        size=8.8, color=PALE, spacing=1.20)
-rect(s, 9.35, 4.25, 3.18, 0.012, TEAL_MID, radius=False)
-textbox(s, 9.35, 4.40, 3.20, 1.25,
-        "Сайт: http://localhost:8000\n"
+textbox(s, 9.35, 1.68, 3.20, 0.34, "Демо и запуск", size=13, color=WHITE, bold=True)
+textbox(s, 9.35, 2.12, 3.20, 1.95,
+        "Развёрнуто на ВМ:\n"
+        "http://81.26.189.232:8001\n"
         "Админка: /admin/\n"
         "Пациент: patient@example.com\n"
-        "Пароль: Demo12345!",
-        size=9.3, color=WHITE, spacing=1.25)
+        "Пароль: Demo12345!\n"
+        "Админ: admin@example.com",
+        size=9.0, color=WHITE, spacing=1.22)
+rect(s, 9.35, 4.22, 3.18, 0.012, TEAL_MID, radius=False)
+textbox(s, 9.35, 4.36, 3.20, 1.35,
+        "Локально (Docker Compose):\n"
+        "copy .env.example .env\n"
+        "docker compose up --build -d\n"
+        "migrate · seed_demo · createsuperuser\n"
+        "http://localhost:8000",
+        size=8.7, color=PALE, spacing=1.20)
 rect(s, 0.55, 6.08, 12.23, 0.70, MINT, line=TEAL_LIGHT)
 textbox(s, 0.78, 6.17, 11.8, 0.50,
         "Резервный вариант: если live-демо недоступно — показаны скриншоты всех 13 экранов (слайды 6–8) + сценарий по шагам.",
@@ -679,10 +733,11 @@ textbox(s, 0.78, 1.52, 5.6, 0.36, "Выполнено в версии MVP", size
 bullets(s, 0.80, 2.15, 5.55, 4.0, [
     ("Сайт компании: ", "главная, о компании, услуги и цены, контакты с картой, формы обратной связи."),
     ("Личный кабинет: ", "регистрация/вход по email, профиль, онлайн-запись по слотам, отмена, результаты."),
-    ("Админка и БД: ", "10 моделей, единое управление контентом, статусы и массовые действия с валидацией."),
+    ("Админка и БД: ", "10 моделей, управление контентом, статусы и массовые действия с валидацией."),
     ("Инфраструктура: ", "Docker Compose + PostgreSQL 16, локальный Bootstrap, защита медданных."),
     ("Качество: ", "25/25 автотестов, 13 экранов проверены в браузере, PEP8 и конфигурации чисты."),
-], size=10.5, gap=11)
+    ("CI/CD и деплой: ", "GitHub Actions, ВМ Yandex Cloud :8001, PR #1 и #2 смержены в main."),
+], size=9.9, gap=8)
 
 rect(s, 6.85, 1.46, 5.93, 4.90, WHITE, line=BORDER)
 rect(s, 6.85, 1.46, 5.93, 0.48, ORANGE, radius=False)
@@ -693,11 +748,11 @@ bullets(s, 7.10, 2.15, 5.42, 4.0, [
     ("Интеграции: ", "онлайн-оплата и обмен данными с ЛИС лаборатории."),
     ("Роль врача: ", "личный кабинет, управление графиком и расписанием."),
     ("Эксплуатация: ", "нагрузочные тесты, мониторинг и логирование."),
-    ("Код и деплой: ", "публикация в удалённый Git-репозиторий, CI/CD и выкладка на сервер."),
-], size=10.5, gap=11, marker_color=ORANGE)
+    ("Масштабирование: ", "бэкапы БД, метрики и расширение при росте нагрузки."),
+], size=10.3, gap=11, marker_color=ORANGE)
 rect(s, 0.55, 6.54, 12.23, 0.36, TEAL_LIGHT)
 textbox(s, 0.75, 6.57, 11.85, 0.30,
-        "Проект готов к демонстрации и внедрению: все заявленные в ТЗ разделы реализованы и проверены.",
+        "Проект развёрнут и доступен на ВМ Yandex Cloud: http://81.26.189.232:8001 — готов к демонстрации и пилоту.",
         size=10, color=TEAL, bold=True, anchor=MSO_ANCHOR.MIDDLE)
 
 # ---------------------------------------------------------------------------
@@ -714,13 +769,13 @@ textbox(s, 0.80, 1.25, 11.7, 0.35, "СЕССИЯ ВОПРОСОВ И ОТВЕТ�
 textbox(s, 0.80, 1.80, 11.7, 0.95, "Спасибо за внимание!", size=40, color=WHITE, bold=True)
 textbox(s, 0.80, 2.85, 10.5, 0.45, "Готов(а) ответить на вопросы по архитектуре, функциям и бизнес-модели",
         size=15, color=PALE)
-for i, txt in enumerate(["25/25 тестов OK", "MVP готов к демо", "Docker + PostgreSQL"]):
+for i, txt in enumerate(["25/25 тестов OK", "Сайт на ВМ :8001", "CI/CD + Docker"]):
     pill(s, 0.80 + i * 2.55, 3.75, 2.35, 0.42, txt, fill=DARK2, color=WHITE, size=10)
 rect(s, 0.80, 4.75, 5.8, 0.012, TEAL_MID, radius=False)
 textbox(s, 0.80, 5.05, 6.2, 1.10,
-        "Ирина Кох\narina2009.91@mail.ru\nПроект «МедДиагностика»  ·  29 декабря 2026",
-        size=11.5, color=PALE, spacing=1.35)
-textbox(s, 11.0, 6.90, 1.8, 0.28, "14 / 14", size=9, color=PALE, bold=True,
+        "Ирина Кох\narina2009.91@mail.ru\nПроект «МедДиагностика»  ·  29 декабря 2026\nОбновлено с учётом CI/CD и деплоя",
+        size=11.5, color=PALE, spacing=1.30)
+textbox(s, 11.0, 6.90, 1.8, 0.28, "15 / 15", size=9, color=PALE, bold=True,
         align=PP_ALIGN.RIGHT)
 
 prs.save(str(OUTPUT))
